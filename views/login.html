@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Moderno</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Estilos Generales --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #1a1a2e; /* Un fondo oscuro y moderno */
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* --- Contenedor del Formulario (Estilo Tarjeta) --- */
+        .login-container {
+            background-color: #16213e; /* Un azul oscuro para la tarjeta */
+            padding: 40px 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            color: #0f3460;
+            color: #e94560; /* Un color de acento vibrante */
+        }
+
+        /* --- Estilo de los Campos de Entrada --- */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #535f7f;
+            background-color: #1a1a2e;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #e94560; /* Resalta el campo al seleccionarlo */
+        }
+
+        /* --- Estilo del Botón --- */
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background-color: #e94560; /* Color de acento */
+            color: white;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #c63a51; /* Un tono más oscuro al pasar el mouse */
+        }
+
+        /* --- Estilo del Enlace de Registro --- */
+        .register-link {
+            margin-top: 25px;
+            font-size: 14px;
+        }
+
+        .register-link a {
+            color: #e94560;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>Iniciar Sesión</h1>
+        <form id="loginForm">
+            <div class="input-group">
+                <input type="text" name="username" placeholder="Usuario" required>
+            </div>
+            <div class="input-group">
+                <input type="password" name="password" placeholder="Contraseña" required>
+            </div>
+            <button type="submit">Entrar</button>
+        </form>
+        <p class="register-link">¿No tienes cuenta? <a href="/register.html">Regístrate</a></p>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            const response = await fetch('/api/users/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                window.location.href = '/dashboard.html';
+            } else {
+                // Una alerta un poco más visual
+                const container = document.querySelector('.login-container');
+                if (!document.querySelector('.error-message')) {
+                    const error = document.createElement('p');
+                    error.textContent = 'Usuario o contraseña incorrectos.';
+                    error.style.color = '#e94560';
+                    error.style.marginTop = '15px';
+                    error.className = 'error-message';
+                    container.appendChild(error);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Estilos Generales --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        /* --- Contenedor Principal --- */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* --- Encabezado --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 15px 25px;
+            background-color: #16213e;
+            border-radius: 10px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: 500;
+        }
+        
+        header h1 span {
+            color: #e94560; /* Color de acento para el nombre de usuario */
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background-color: transparent;
+            color: #e94560;
+            border: 2px solid #e94560;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #e94560;
+            color: #fff;
+        }
+
+        /* --- Paneles de Contenido (Upload y Lista de Archivos) --- */
+        .panel {
+            background-color: #16213e;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+            border-bottom: 2px solid #535f7f;
+            padding-bottom: 10px;
+        }
+
+        /* --- Estilos del Formulario de Subida --- */
+        #uploadForm {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Estilo personalizado para el input de archivo */
+        .custom-file-input {
+            border: 2px dashed #535f7f;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            text-align: center;
+            flex-grow: 1; /* Ocupa el espacio disponible */
+            transition: border-color 0.3s, color 0.3s;
+        }
+        
+        .custom-file-input:hover {
+            border-color: #e94560;
+            color: #e94560;
+        }
+
+        input[type="file"] {
+            display: none; /* Ocultamos el input por defecto */
+        }
+        
+        #fileName {
+            font-style: italic;
+        }
+
+        #uploadForm button {
+            padding: 12px 20px;
+            border: none;
+            background-color: #e94560;
+            color: white;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #uploadForm button:hover {
+            background-color: #c63a51;
+        }
+
+        /* --- Estilos de la Lista de Archivos --- */
+        #fileList {
+            list-style: none;
+            padding: 0;
+        }
+
+        #fileList li {
+            background-color: #1a1a2e;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #e94560;
+            transition: transform 0.2s;
+        }
+
+        #fileList li:hover {
+            transform: translateX(5px);
+        }
+
+        /* Menu de acciones (tres puntos) para cada archivo */
+        .file-actions {
+            position: relative;
+            display: inline-block;
+        }
+
+        .menu-button {
+            background: transparent;
+            border: none;
+            color: #e0e0e0;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+        }
+
+        .file-menu {
+            position: absolute;
+            right: 0;
+            top: 28px;
+            background: #16213e;
+            border: 1px solid #535f7f;
+            border-radius: 6px;
+            padding: 6px 4px;
+            display: none;
+            min-width: 140px;
+            z-index: 1000;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+        }
+
+        .file-menu.open { display: block; }
+
+        .file-menu button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: #e0e0e0;
+            padding: 8px 10px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .file-menu button:hover { background: #0f1724; color: #e94560; }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Bienvenido, <span id="username">usuario</span>!</h1>
+            <a href="/api/users/logout" class="logout-btn">Cerrar Sesión</a>
+        </header>
+
+        <main>
+            <div class="panel">
+                <h2>Subir un Nuevo Archivo</h2>
+                <form id="uploadForm" action="/api/files/upload" method="POST" enctype="multipart/form-data">
+                    <div id="dropZone" class="custom-file-input" style="display:flex; align-items:center; gap:12px;">
+                        <div style="flex:1;">
+                            <div id="fileName">Haz click o arrastra un archivo aquí</div>
+                        </div>
+                        <input id="fileInput" type="file" name="file" required style="display:none;">
+                    </div>
+                    <button type="submit">Subir Archivo</button>
+                </form>
+
+                <hr>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:12px;">
+                    <h2 style="margin:0;">Mis Archivos</h2>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <input id="searchInput" type="text" placeholder="Buscar archivos..." style="padding:8px; border-radius:6px; border:1px solid #535f7f; background:#0f1724; color:#e0e0e0;">
+                        <select id="perPageSelect" style="padding:8px; border-radius:6px; border:1px solid #535f7f; background:#0f1724; color:#e0e0e0;">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                        </select>
+                    </div>
+                </div>
+                <ul id="fileList" style="margin-top:12px;"></ul>
+                <div id="pagination" style="margin-top:12px; display:flex; gap:8px; align-items:center;"></div>
+
+                <!-- Preview modal/panel -->
+                <div id="previewModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); justify-content:center; align-items:center;">
+                    <div style="background:#16213e; padding:20px; border-radius:10px; max-width:90%; max-height:90%; overflow:auto;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3 id="previewTitle" style="margin:0;">Vista previa</h3>
+                            <button id="previewClose" style="background:transparent; color:#e94560; border:none; font-weight:600; cursor:pointer;">Cerrar</button>
+                        </div>
+                        <div id="previewContent" style="margin-top:12px;"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

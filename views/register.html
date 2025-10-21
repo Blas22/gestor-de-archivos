@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Moderno</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Estilos Generales (Idénticos al login.html) --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* --- Contenedor del Formulario (Estilo Tarjeta) --- */
+        .form-container { /* Renombrado para ser más genérico */
+            background-color: #16213e;
+            padding: 40px 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            color: #e94560; /* Color de acento */
+        }
+
+        /* --- Estilo de los Campos de Entrada --- */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #535f7f;
+            background-color: #1a1a2e;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+
+        /* --- Estilo del Botón --- */
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background-color: #e94560;
+            color: white;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #c63a51;
+        }
+
+        /* --- Estilo del Enlace --- */
+        .bottom-link {
+            margin-top: 25px;
+            font-size: 14px;
+        }
+
+        .bottom-link a {
+            color: #e94560;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .bottom-link a:hover {
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Crear Cuenta</h1>
+        <form id="registerForm">
+            <div class="input-group">
+                <input type="text" name="username" placeholder="Elige un usuario" required>
+            </div>
+            <div class="input-group">
+                <input type="password" name="password" placeholder="Crea una contraseña" required>
+            </div>
+            <button type="submit">Registrarse</button>
+        </form>
+        <p class="bottom-link">¿Ya tienes cuenta? <a href="/login.html">Inicia sesión</a></p>
+    </div>
+
+    <script>
+        const usernameRegex = /^[a-zA-Z0-9_-]{3,30}$/;
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            // Limpiar errores previos
+            const existingError = document.querySelector('.error-message');
+            if (existingError) existingError.remove();
+
+            // Validación cliente
+            if (!usernameRegex.test(data.username)) {
+                const container = document.querySelector('.form-container');
+                const error = document.createElement('p');
+                error.textContent = 'El nombre de usuario debe tener entre 3 y 30 caracteres y solo puede contener letras, números, guiones y guion bajo.';
+                error.style.color = '#e94560';
+                error.style.marginTop = '12px';
+                error.className = 'error-message';
+                container.appendChild(error);
+                return;
+            }
+            if (typeof data.password !== 'string' || data.password.length < 8 || data.password.length > 128) {
+                const container = document.querySelector('.form-container');
+                const error = document.createElement('p');
+                error.textContent = 'La contraseña debe tener entre 8 y 128 caracteres.';
+                error.style.color = '#e94560';
+                error.style.marginTop = '12px';
+                error.className = 'error-message';
+                container.appendChild(error);
+                return;
+            }
+
+            const response = await fetch('/api/users/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                alert('¡Usuario registrado con éxito! Ahora puedes iniciar sesión.');
+                window.location.href = '/login.html';
+            } else {
+                const errorData = await response.json();
+                const container = document.querySelector('.form-container');
+                const error = document.createElement('p');
+                error.textContent = 'Error: ' + errorData.message;
+                error.style.color = '#e94560';
+                error.style.marginTop = '15px';
+                error.className = 'error-message';
+                container.appendChild(error);
+            }
+        });
+    </script>
+</body>
+</html>
